@@ -70,3 +70,33 @@ def test_parse_snpeff_ann_gzip_and_annovar(tmp_path: Path) -> None:
     assert rows[1]["hgvs_p"] == "G776S"
     assert rows[1]["exon"] == "EXON20"
     assert rows[1]["rsid"] == "rs121913470"
+
+
+def test_parse_multiallelic_phased_and_site_only_vcf(tmp_path: Path) -> None:
+    # 1. Multi-allelic site with phased GT (S1 carries ALT1, S2 carries ALT2, S3 is 0|0)
+    ma_vcf = tmp_path / "multiallelic.vcf"
+    ma_vcf.write_text(
+        "##fileformat=VCFv4.2\n"
+        "##reference=GRCh38\n"
+        '##INFO=<ID=CSQ,Number=.,Type=String,Description="Format: Allele|Consequence|IMPACT|SYMBOL|HGVSp">\n'
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\tS2\tS3\n"
+        "chr12\t25245350\t.\tC\tA,T\t500\tPASS\tCSQ=A|missense_variant|MODERATE|KRAS|p.Gly12Cys,T|missense_variant|MODERATE|KRAS|p.Gly12Asp\tGT\t0|1\t0|2\t0|0\n",
+        encoding="utf-8",
+    )
+    rows = parse_vcf_file(ma_vcf, hgnc=load_hgnc_lookup(None))
+    by_sample = {r["sample_id"]: (r["alt"], r["hgvs_p"]) for r in rows}
+    assert by_sample == {"S1": ("A", "G12C"), "S2": ("T", "G12D")}
+
+    # 2. Site-only 8-column VCF (no FORMAT/sample columns) -> sample_id falls back to filename stem
+    site_vcf = tmp_path / "cohort_sites.vcf"
+    site_vcf.write_text(
+        "##fileformat=VCFv4.2\n"
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+        "7\t140753336\trs113488022\tA\tT\t.\tPASS\tGENE=BRAF;HGVSP=V600E\n",
+        encoding="utf-8",
+    )
+    site_rows = parse_vcf_file(site_vcf, hgnc=load_hgnc_lookup(None))
+    assert len(site_rows) == 1
+    assert site_rows[0]["sample_id"] == "cohort_sites"
+    assert site_rows[0]["hgvs_p"] == "V600E"
+

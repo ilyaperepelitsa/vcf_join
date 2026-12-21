@@ -130,3 +130,32 @@ def test_exclusion_not_required_testing_stays_exclusion() -> None:
     assert ("exact_variant", "BRAF:V600E", "exclusion") in keys
     assert ("exact_variant", "BRAF:V600E", "inclusion") not in keys
 
+
+def test_shorthand_exons_multi_aa_and_clinical_aliases() -> None:
+    hgnc = load_hgnc_lookup(None)
+    trial = {
+        "registry": "ctgov",
+        "trial_id": "NCT99990009",
+        "brief_title": "Shorthand Biomarker Eligibility",
+        "keywords": "",
+        "brief_summary": "",
+        "eligibility_criteria": (
+            "Inclusion Criteria:\n"
+            "1. EGFR ex19del or ERBB2 ex20ins activating mutation.\n"
+            "2. KRAS G12C/D/V mutation or BRAF p.Val600Glu variant.\n"
+            "3. HER-2 amplification, c-MET amplification, or K-RAS mutation.\n"
+        ),
+    }
+    rows = extract_trial_criteria(trial, hgnc)
+    keys = {(r["match_level"], r["variant_key"], r["polarity"]) for r in rows}
+    assert ("codon_exon", "EGFR:EXON19", "inclusion") in keys
+    assert ("codon_exon", "ERBB2:EXON20", "inclusion") in keys
+    assert ("exact_variant", "KRAS:G12C", "inclusion") in keys
+    assert ("exact_variant", "KRAS:G12D", "inclusion") in keys
+    assert ("exact_variant", "KRAS:G12V", "inclusion") in keys
+    assert ("exact_variant", "BRAF:V600E", "inclusion") in keys
+    assert ("gene_level", "ERBB2", "inclusion") in keys
+    assert ("gene_level", "MET", "inclusion") in keys
+    assert ("gene_level", "KRAS", "inclusion") in keys
+
+

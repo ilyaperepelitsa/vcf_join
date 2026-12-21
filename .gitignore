@@ -24,6 +24,9 @@ output/
 !tests/fixtures/*.vcf.gz
 !tests/fixtures/*.tsv
 !tests/fixtures/*.json
+!examples/vcfs/*.vcf
+!examples/vcfs/*.vcf.gz
+!examples/*.json
 
 # OS & Editors
 .DS_Store

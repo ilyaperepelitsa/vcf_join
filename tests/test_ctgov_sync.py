@@ -116,6 +116,51 @@ def test_resumable_and_incremental_sync_with_429_retry(tmp_path: Path) -> None:
     client.close()
 
 
+def test_cooperative_cancel_preserves_resumable_checkpoint(tmp_path: Path) -> None:
+    import threading
+
+    paths = DataPaths.from_dir(tmp_path / "data")
+    cancel_ev = threading.Event()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = dict(request.url.params)
+        if "pageToken" not in params:
+            return httpx.Response(
+                200,
+                json={
+                    "studies": [_make_study("NCT00000101", "Page 1 Study", "2026-07-01")],
+                    "nextPageToken": "PAGE2_TOK",
+                },
+            )
+        return httpx.Response(
+            200,
+            json={"studies": [_make_study("NCT00000102", "Page 2 Study", "2026-07-02")]},
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    adapter = ClinicalTrialsGovAdapter(paths, http_client=client, sleep_fn=lambda _: None)
+
+    # Cancel right after page 1 completes
+    r1 = adapter.sync(
+        page_size=1,
+        rate_limit_rps=0.0,
+        cancel_event=cancel_ev,
+        on_progress=lambda pages, studies, dt: cancel_ev.set(),
+    )
+    assert r1.completed is False
+    assert r1.pages_fetched == 1
+    assert r1.next_page_token == "PAGE2_TOK"
+    assert r1.total_studies_in_db == 1
+
+    # Resume seamlessly with a fresh non-cancelled event
+    r2 = adapter.sync(page_size=1, rate_limit_rps=0.0)
+    assert r2.mode == "resume"
+    assert r2.completed is True
+    assert r2.total_studies_in_db == 2
+    assert r2.watermark_date == "2026-07-02"
+    client.close()
+
+
 def test_registry_router_lists_future_adapters(tmp_path: Path) -> None:
     paths = DataPaths.from_dir(tmp_path / "data")
     regs = {r["name"]: r["status"] for r in list_registries()}

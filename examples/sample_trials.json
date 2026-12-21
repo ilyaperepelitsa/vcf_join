@@ -1,0 +1,187 @@
+{
+  "studies": [
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT90000001",
+          "briefTitle": "Targeted BRAF V600E/K Combination Therapy in Advanced Solid Tumors"
+        },
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": { "date": "2025-02-01" },
+          "primaryCompletionDateStruct": { "date": "2028-06-01" },
+          "lastUpdatePostDateStruct": { "date": "2026-12-15" }
+        },
+        "conditionsModule": {
+          "conditions": ["Melanoma", "Solid Tumors"],
+          "keywords": ["BRAF V600E", "Targeted Therapy"]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": ["PHASE2"]
+        },
+        "armsInterventionsModule": {
+          "interventions": [
+            { "type": "DRUG", "name": "Encorafenib" },
+            { "type": "DRUG", "name": "Binimetinib" }
+          ]
+        },
+        "descriptionModule": {
+          "briefSummary": "Phase 2 study evaluating BRAF V600E/K inhibition in unresectable solid tumors."
+        },
+        "eligibilityModule": {
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "eligibilityCriteria": "Inclusion Criteria:\n1. Histologically confirmed solid tumor harboring a BRAF V600E/K mutation.\n2. Adequate organ function with eGFR >= 60 mL/min.\n\nExclusion Criteria:\n1. Known KRAS G12C mutation."
+        },
+        "contactsLocationsModule": {
+          "locations": [{ "country": "United States" }, { "country": "Germany" }]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT90000002",
+          "briefTitle": "Next-Generation EGFR TKI in EGFR L858R or Exon 19 Deletion NSCLC"
+        },
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": { "date": "2025-05-01" },
+          "primaryCompletionDateStruct": { "date": "2029-01-01" },
+          "lastUpdatePostDateStruct": { "date": "2026-12-16" }
+        },
+        "conditionsModule": {
+          "conditions": ["Non-Small Cell Lung Cancer"],
+          "keywords": ["EGFR", "L858R", "Exon 19"]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": ["PHASE3"]
+        },
+        "armsInterventionsModule": {
+          "interventions": [{ "type": "DRUG", "name": "Osimertinib" }]
+        },
+        "descriptionModule": {
+          "briefSummary": "Randomized study for patients with sensitizing EGFR mutations."
+        },
+        "eligibilityModule": {
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "eligibilityCriteria": "Inclusion Criteria:\n1. Confirmed EGFR L858R mutation or EGFR exon 19 deletion.\n2. Tumor must be KRAS wild-type.\n\nExclusion Criteria:\n1. Prior therapy with third-generation EGFR TKI."
+        },
+        "contactsLocationsModule": {
+          "locations": [{ "country": "United States" }, { "country": "Japan" }]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT90000003",
+          "briefTitle": "Selective PI3K-alpha Inhibitor in PIK3CA H1047R Mutant Tumors"
+        },
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": { "date": "2026-01-10" },
+          "primaryCompletionDateStruct": { "date": "2029-03-01" },
+          "lastUpdatePostDateStruct": { "date": "2026-12-17" }
+        },
+        "conditionsModule": {
+          "conditions": ["Breast Cancer", "Solid Tumors"],
+          "keywords": ["PIK3CA H1047R"]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": ["PHASE1", "PHASE2"]
+        },
+        "armsInterventionsModule": {
+          "interventions": [{ "type": "DRUG", "name": "Selective PI3K-alpha Inhibitor" }]
+        },
+        "descriptionModule": {
+          "briefSummary": "Dose escalation and expansion in PIK3CA H1047R solid tumors."
+        },
+        "eligibilityModule": {
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "eligibilityCriteria": "Inclusion Criteria:\n1. Locally advanced or metastatic tumor with documented PIK3CA H1047R mutation."
+        },
+        "contactsLocationsModule": {
+          "locations": [{ "country": "United States" }]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT90000004",
+          "briefTitle": "PARP Inhibitor Maintenance in Germline or Somatic BRCA1/2 Mutant Cancer"
+        },
+        "statusModule": {
+          "overallStatus": "NOT_YET_RECRUITING",
+          "startDateStruct": { "date": "2027-01-01" },
+          "primaryCompletionDateStruct": { "date": "2030-01-01" },
+          "lastUpdatePostDateStruct": { "date": "2026-12-18" }
+        },
+        "conditionsModule": {
+          "conditions": ["Breast Cancer", "Ovarian Cancer", "Pancreatic Cancer"],
+          "keywords": ["BRCA1/2", "PARP"]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": ["PHASE2"]
+        },
+        "armsInterventionsModule": {
+          "interventions": [{ "type": "DRUG", "name": "Olaparib" }]
+        },
+        "descriptionModule": {
+          "briefSummary": "Maintenance therapy for BRCA1/2-mutated malignancies."
+        },
+        "eligibilityModule": {
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "eligibilityCriteria": "Inclusion Criteria:\n1. Pathogenic germline or somatic BRCA1/2 mutation."
+        },
+        "contactsLocationsModule": {
+          "locations": [{ "country": "United Kingdom" }, { "country": "France" }]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT90000005",
+          "briefTitle": "Control Trial Without Genomic Criteria (False-Positive Guard)"
+        },
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": { "date": "2025-01-01" },
+          "primaryCompletionDateStruct": { "date": "2027-01-01" },
+          "lastUpdatePostDateStruct": { "date": "2026-12-10" }
+        },
+        "conditionsModule": {
+          "conditions": ["Hypertension"],
+          "keywords": ["Phase II", "ECOG"]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": ["PHASE2"]
+        },
+        "armsInterventionsModule": {
+          "interventions": [{ "type": "DRUG", "name": "Standard Care" }]
+        },
+        "descriptionModule": {
+          "briefSummary": "Non-genomic study verifying zero false positives on clinical abbreviations."
+        },
+        "eligibilityModule": {
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "eligibilityCriteria": "Inclusion Criteria:\n1. Patients who MET all inclusion criteria with eGFR >= 60 mL/min and ECOG 0-1.\n2. Study kit provided; BID dosing in ALL arms."
+        },
+        "contactsLocationsModule": {
+          "locations": [{ "country": "Canada" }]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##contig=<ID=chr1,length=248956422>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	DEMO_RAW_03
+chr7	140753336	.	A	T	99	PASS	.	GT	0/1
+chr3	179234297	.	A	G	99	PASS	GENE=PIK3CA;HGVSP=p.His1047Arg;CLNSIG=Pathogenic	GT	0/1
+chr13	32340301	.	G	A	99	PASS	Gene.refGene=BRCA2;ExonicFunc.refGene=stopgain;AAChange.refGene=BRCA2:NM_000059:exon11:c.G5946A:p.S1982*;CLNSIG=Pathogenic	GT	0/1
