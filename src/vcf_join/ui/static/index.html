@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vcf-join — Offline Clinical Trial Matcher</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --border: #d5dde5;
+      --ink: #16202a;
+      --muted: #526375;
+      --accent: #0f5c6e;
+      --accent-hover: #0a4654;
+      --ok-bg: #e7f6ee;
+      --ok-ink: #145a32;
+      --warn-bg: #fef4e6;
+      --warn-ink: #8a4b08;
+      --err-bg: #fdecec;
+      --err-ink: #922b21;
+      --mono: "Consolas", "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
+      --sans: "Segoe UI", "Liberation Sans", "DejaVu Sans", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    main {
+      max-width: 1200px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+      display: grid;
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-height: 74px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: var(--mono);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: var(--sans);
+      line-height: 1.4;
+      background: #fff;
+      color: var(--ink);
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      padding-top: 4px;
+    }
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .msg {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .msg.error { color: var(--err-ink); }
+    .msg.ok { color: var(--ok-ink); }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 160px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e7edf3;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    td.mono { font-family: var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.sample-cell { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-exact_variant { background: #dff4ea; color: #0e5a36; }
+    .pill-rsid { background: #dff4ea; color: #0e5a36; }
+    .pill-codon_exon { background: #e3effb; color: #154374; }
+    .pill-gene_level { background: #f2f4f7; color: #3c4b5c; }
+    .pill-inclusion { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill-mentioned { background: #eef2f6; color: #3c4b5c; }
+    .pill-exclusion { background: var(--err-bg); color: var(--err-ink); }
+    .snippet {
+      max-width: 340px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .empty-state {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 820px) {
+      .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>vcf-join</h1>
+        <span>Local Parquet &amp; DuckDB Clinical Trial Matcher</span>
+      </div>
+      <div class="privacy-badge" id="privacy-badge">
+        OFFLINE MATCHING · 127.0.0.1 ONLY · ZERO EXTERNAL CALLS · ZERO LLMS
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-label="Local Database Status">
+      <h2>Local Parquet Database</h2>
+      <div class="status-grid">
+        <div class="stat-box">
+          <div class="stat-label">Synced Trials</div>
+          <div class="stat-val" id="stat-trials">—</div>
+          <div class="stat-sub" id="stat-watermark">watermark: —</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Indexed Genomic Criteria</div>
+          <div class="stat-val" id="stat-criteria">—</div>
+          <div class="stat-sub" id="stat-trials-indexed">trials with mutations: —</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Offline References</div>
+          <div class="stat-val" id="stat-refs">—</div>
+          <div class="stat-sub" id="stat-refs-detail">HGNC / CIViC / ClinVar</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tracked VCF Files</div>
+          <div class="stat-val" id="stat-manifest">—</div>
+          <div class="stat-sub" id="stat-datadir">data dir: —</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Offline VCF Join Configuration">
+      <h2>Run Offline VCF Join</h2>
+      <form id="match-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="vcf-dir">VCF Directory or File Path (local machine)</label>
+            <input id="vcf-dir" type="text" placeholder="/path/to/vcfs or C:\Data\VCFs" required />
+          </div>
+          <div class="field">
+            <label for="out-csv">Output CSV Path</label>
+            <input id="out-csv" type="text" placeholder="./output/vcf_join_matches.csv" />
+          </div>
+          <div class="field">
+            <label for="statuses">Trial Status Filter (comma-separated, blank = all)</label>
+            <input id="statuses" type="text" placeholder="RECRUITING,NOT_YET_RECRUITING" />
+          </div>
+          <div class="field">
+            <label for="genome-build">Reference Genome Build</label>
+            <select id="genome-build">
+              <option value="auto">Auto-detect from VCF header</option>
+              <option value="grch38">GRCh38 / hg38</option>
+              <option value="grch37">GRCh37 / hg19</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Match Granularity</label>
+            <div class="checks">
+              <label class="check-item"><input type="checkbox" name="level" value="exact_variant" checked /> Exact variant (e.g. BRAF V600E)</label>
+              <label class="check-item"><input type="checkbox" name="level" value="rsid" checked /> rsID</label>
+              <label class="check-item"><input type="checkbox" name="level" value="codon_exon" checked /> Codon / Exon (e.g. EGFR exon 19)</label>
+              <label class="check-item"><input type="checkbox" name="level" value="gene_level" checked /> Gene-level</label>
+            </div>
+          </div>
+          <div class="field full">
+            <label>Processing Options</label>
+            <div class="checks">
+              <label class="check-item"><input id="incremental" type="checkbox" /> Incremental mode (only newly added / changed VCFs)</label>
+              <label class="check-item"><input id="pass-only" type="checkbox" checked /> FILTER=PASS only</label>
+              <label class="check-item"><input id="include-mentioned" type="checkbox" checked /> Include title/summary mentions</label>
+              <label class="check-item"><input id="include-exclusions" type="checkbox" /> Include exclusion / wild-type matches</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="run-btn" class="btn-primary" type="submit">Run Offline Join</button>
+          <button id="download-btn" class="btn-secondary" type="button" disabled>Download CSV</button>
+          <span class="msg" id="run-msg" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-label="Match Results">
+      <h2>Match Preview (up to 200 rows)</h2>
+      <div class="status-grid" style="margin-bottom: 14px;">
+        <div class="stat-box">
+          <div class="stat-label">VCFs Processed</div>
+          <div class="stat-val" id="res-files">0</div>
+          <div class="stat-sub" id="res-skipped">skipped incremental: 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Variants Loaded</div>
+          <div class="stat-val" id="res-variants">0</div>
+          <div class="stat-sub" id="res-enriched">enriched offline: 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Matches</div>
+          <div class="stat-val" id="res-matches">0</div>
+          <div class="stat-sub" id="res-samples">samples matched: 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Unique Trials</div>
+          <div class="stat-val" id="res-trials">0</div>
+          <div class="stat-sub" id="res-csv-path">CSV: —</div>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="results-wrap">
+        <div class="empty-state" id="empty-state">Run an offline join to inspect matched trials here.</div>
+        <table id="results-table" style="display:none;">
+          <thead>
+            <tr>
+              <th>Sample</th>
+              <th>Gene</th>
+              <th>Variant</th>
+              <th>Level</th>
+              <th>Polarity</th>
+              <th>Trial</th>
+              <th>Status</th>
+              <th>Conditions</th>
+              <th>Matched Snippet</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function loadStatus() {
+      const resp = await fetch("/api/status");
+      const data = await resp.json();
+      let totalStudies = 0;
+      let watermarks = [];
+      for (const [reg, info] of Object.entries(data.registries || {})) {
+        totalStudies += info.studies || 0;
+        watermarks.push(`${reg}: ${info.watermark_date || "partial"}`);
+      }
+      document.getElementById("stat-trials").textContent = totalStudies.toLocaleString();
+      document.getElementById("stat-watermark").textContent = watermarks.length ? watermarks.join(", ") : "not synced";
+
+      if (data.index) {
+        document.getElementById("stat-criteria").textContent = (data.index.total_criteria_rows || 0).toLocaleString();
+        document.getElementById("stat-trials-indexed").textContent =
+          `trials with mutations: ${(data.index.trials_with_genomic_criteria || 0).toLocaleString()}`;
+      } else {
+        document.getElementById("stat-criteria").textContent = "0";
+        document.getElementById("stat-trials-indexed").textContent = "index not built";
+      }
+
+      const refs = data.references || {};
+      const present = Object.entries(refs).filter(([, v]) => v.present).map(([k]) => k.toUpperCase());
+      document.getElementById("stat-refs").textContent = `${present.length} / 4`;
+      document.getElementById("stat-refs-detail").textContent = present.length ? present.join(", ") : "built-in core genes";
+
+      document.getElementById("stat-manifest").textContent = (data.tracked_vcf_files || 0).toLocaleString();
+      document.getElementById("stat-datadir").textContent = data.data_dir || "—";
+    }
+
+    document.getElementById("download-btn").addEventListener("click", () => {
+      window.location.href = "/api/download";
+    });
+
+    document.getElementById("match-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("run-btn");
+      const dlBtn = document.getElementById("download-btn");
+      const msg = document.getElementById("run-msg");
+      btn.disabled = true;
+      msg.className = "msg";
+      msg.textContent = "Running offline DuckDB join...";
+
+      const levels = Array.from(document.querySelectorAll('input[name="level"]:checked')).map(el => el.value);
+      const payload = {
+        vcf_dir: document.getElementById("vcf-dir").value.trim(),
+        out_csv: document.getElementById("out-csv").value.trim(),
+        statuses: document.getElementById("statuses").value.trim(),
+        genome_build: document.getElementById("genome-build").value,
+        match_levels: levels,
+        incremental: document.getElementById("incremental").checked,
+        pass_only: document.getElementById("pass-only").checked,
+        include_mentioned: document.getElementById("include-mentioned").checked,
+        include_exclusions: document.getElementById("include-exclusions").checked,
+      };
+
+      try {
+        const resp = await fetch("/api/match", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.error || "Match failed");
+        }
+        const s = data.summary;
+        document.getElementById("res-files").textContent = s.files_processed.toLocaleString();
+        document.getElementById("res-skipped").textContent = `skipped incremental: ${s.files_skipped_incremental}`;
+        document.getElementById("res-variants").textContent = s.variants_loaded.toLocaleString();
+        document.getElementById("res-enriched").textContent = `enriched offline: ${s.variants_enriched_offline}`;
+        document.getElementById("res-matches").textContent = s.matches_written.toLocaleString();
+        document.getElementById("res-samples").textContent = `samples matched: ${s.unique_samples_matched}`;
+        document.getElementById("res-trials").textContent = s.unique_trials_matched.toLocaleString();
+        document.getElementById("res-csv-path").textContent = s.out_csv;
+
+        const tbody = document.getElementById("results-body");
+        const table = document.getElementById("results-table");
+        const empty = document.getElementById("empty-state");
+        tbody.innerHTML = "";
+
+        if (data.preview && data.preview.length > 0) {
+          for (const row of data.preview) {
+            const tr = document.createElement("tr");
+            const varText = row.hgvs_p || row.hgvs_c || row.rsid || `${row.chrom}:${row.pos} ${row.ref}>${row.alt}`;
+            tr.innerHTML = `
+              <td class="sample-cell" title="${esc(row.sample_id)}">${esc(row.sample_id)}</td>
+              <td class="mono"><strong>${esc(row.gene)}</strong></td>
+              <td class="mono">${esc(varText)}</td>
+              <td><span class="pill pill-${esc(row.match_level)}">${esc(row.match_level)}</span></td>
+              <td><span class="pill pill-${esc(row.criteria_polarity)}">${esc(row.criteria_polarity)}</span></td>
+              <td class="mono"><a href="${esc(row.trial_url)}" target="_blank" rel="noopener noreferrer">${esc(row.trial_id)}</a></td>
+              <td>${esc(row.trial_status)}</td>
+              <td>${esc((row.conditions || "").replaceAll("|", ", "))}</td>
+              <td class="snippet">${esc(row.matched_snippet)}</td>
+            `;
+            tbody.appendChild(tr);
+          }
+          empty.style.display = "none";
+          table.style.display = "table";
+        } else {
+          table.style.display = "none";
+          empty.style.display = "block";
+          empty.textContent = "No matching clinical trials found for the selected VCFs and filters.";
+        }
+
+        dlBtn.disabled = false;
+        msg.className = "msg ok";
+        msg.textContent = `Saved ${s.matches_written} matches to ${s.out_csv}`;
+        await loadStatus();
+      } catch (err) {
+        msg.className = "msg error";
+        msg.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadStatus();
+  </script>
+</body>
+</html>

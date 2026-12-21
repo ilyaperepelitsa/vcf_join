@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local scraped/reference/output data (never commit clinical or bulk data)
+data/
+output/
+*.parquet
+*.csv
+*.tsv
+*.vcf
+*.vcf.gz
+*.tbi
+!tests/fixtures/*.vcf
+!tests/fixtures/*.vcf.gz
+!tests/fixtures/*.tsv
+!tests/fixtures/*.json
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
