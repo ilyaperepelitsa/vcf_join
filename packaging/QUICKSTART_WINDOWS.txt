@@ -1,0 +1,34 @@
+======================================================================
+vcf-join for Windows — Quick Start (Privacy-First Clinical Trial Join)
+======================================================================
+
+WHAT IS INCLUDED
+  1. vcf-join-desktop.exe  — Native Windows desktop app (double-click to run)
+  2. vcf-join.exe          — Command-line version for scripts & automation
+
+PRIVACY GUARANTEE
+  - Your patient .vcf / .vcf.gz files NEVER leave your computer.
+  - Zero LLMs, zero cloud uploads, zero telemetry.
+  - The "Offline VCF Join" tab makes zero network requests.
+  - For strictly air-gapped workstations, run:
+        vcf-join-desktop.exe --offline-only
+
+FIRST-TIME SETUP (ON A CONNECTED MACHINE)
+  1. Double-click vcf-join-desktop.exe
+  2. Open the "Public Data Sync & Index" tab.
+  3. Click "Sync Selected References" (downloads public HGNC + CIViC tables;
+     also check "NCBI ClinVar GRCh38" or "GRCh37" if your VCFs are unannotated).
+  4. Click "Start Trial Sync" (downloads public ClinicalTrials.gov v2 studies
+     into local Parquet files — safe to pause/stop and resume later).
+
+OFFLINE MATCHING (WORKS COMPLETELY AIR-GAPPED)
+  1. Open the "Offline VCF Join" tab.
+  2. Click "Browse..." next to "VCF Directory" and select your VCF folder.
+  3. (Optional) Check "Incremental mode" so when new VCF files arrive later,
+     only the newly added / changed files are processed.
+  4. Click "Run Offline Join" to inspect matches and save the CSV.
+  5. Click "Open CSV Folder" to open the result CSV directly in Excel.
+
+PORTABLE / AIR-GAPPED TRANSFER TIP
+  If you copy a synced "data" folder right next to vcf-join-desktop.exe
+  (same directory), the app automatically detects and loads it on startup.

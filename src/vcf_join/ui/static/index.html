@@ -34,16 +34,17 @@
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      padding: 14px 24px 0;
     }
     .header-inner {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
+      padding-bottom: 12px;
     }
     .brand {
       display: flex;
@@ -71,26 +72,71 @@
       font-size: 12px;
       font-weight: 600;
     }
+    .tabs-bar {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 10px 16px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tab-btn:hover { color: var(--ink); }
     main {
-      max-width: 1200px;
-      margin: 24px auto 48px;
+      max-width: 1220px;
+      margin: 20px auto 48px;
       padding: 0 24px;
       display: grid;
-      gap: 20px;
+      gap: 18px;
     }
+    .tab-panel { display: none; gap: 18px; }
+    .tab-panel.active { display: grid; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 20px;
     }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
     .card h2 {
       margin: 0 0 14px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
+    }
+    .card-head h2 { margin: 0; }
+    .notice {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .notice-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid #f4d3a1;
     }
     .status-grid {
       display: grid;
@@ -102,7 +148,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px 14px;
-      min-height: 74px;
+      min-height: 76px;
     }
     .stat-label {
       font-size: 12px;
@@ -125,7 +171,7 @@
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 14px 16px;
     }
     .field {
       display: flex;
@@ -138,7 +184,13 @@
       font-weight: 600;
       color: var(--ink);
     }
-    input[type="text"], select {
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .input-row input { flex: 1 1 auto; min-width: 0; }
+    input[type="text"], input[type="number"], select {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border);
@@ -154,7 +206,7 @@
       flex-wrap: wrap;
       gap: 16px;
       align-items: center;
-      padding-top: 4px;
+      padding-top: 2px;
     }
     .check-item {
       display: inline-flex;
@@ -167,19 +219,20 @@
     .actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       margin-top: 16px;
       flex-wrap: wrap;
     }
     button {
       border: none;
       border-radius: 6px;
-      padding: 10px 18px;
+      padding: 9px 16px;
       font-family: var(--sans);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       line-height: 1.3;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-primary {
       background: var(--accent);
@@ -192,7 +245,18 @@
       color: var(--ink);
       border: 1px solid var(--border);
     }
+    .btn-secondary:hover { background: #e6edf4; }
     .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-danger {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border: 1px solid #f2c2be;
+    }
+    .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-browse {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
     .msg {
       min-height: 20px;
       font-size: 13px;
@@ -253,6 +317,19 @@
       color: var(--muted);
       font-size: 13px;
     }
+    .log-box {
+      background: #101820;
+      color: #dce7f2;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      min-height: 150px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
     @media (max-width: 820px) {
       .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid { grid-template-columns: 1fr; }
@@ -270,11 +347,22 @@
         OFFLINE MATCHING · 127.0.0.1 ONLY · ZERO EXTERNAL CALLS · ZERO LLMS
       </div>
     </div>
+    <nav class="tabs-bar" role="tablist" aria-label="Workspace Sections">
+      <button class="tab-btn active" id="tab-btn-match" data-tab="match" role="tab" aria-selected="true" type="button">Offline VCF Join</button>
+      <button class="tab-btn" id="tab-btn-sync" data-tab="sync" role="tab" aria-selected="false" type="button">Public Data Sync &amp; Index</button>
+    </nav>
   </header>
 
   <main>
     <section class="card" aria-label="Local Database Status">
-      <h2>Local Parquet Database</h2>
+      <div class="card-head">
+        <h2>Local Parquet Database</h2>
+        <div class="input-row" style="min-width: 340px; max-width: 540px; flex: 1;">
+          <input id="data-dir" type="text" placeholder="Local Parquet data folder" aria-label="Local Parquet data folder" />
+          <button id="browse-data-btn" class="btn-secondary btn-browse" type="button" style="display:none;">Browse...</button>
+          <button id="reload-status-btn" class="btn-secondary btn-browse" type="button">Load DB</button>
+        </div>
+      </div>
       <div class="status-grid">
         <div class="stat-box">
           <div class="stat-label">Synced Trials</div>
@@ -299,120 +387,249 @@
       </div>
     </section>
 
-    <section class="card" aria-label="Offline VCF Join Configuration">
-      <h2>Run Offline VCF Join</h2>
-      <form id="match-form">
+    <!-- TAB 1: OFFLINE VCF JOIN -->
+    <div id="panel-match" class="tab-panel active">
+      <section class="card" aria-label="Offline VCF Join Configuration">
+        <h2>Run Offline VCF Join</h2>
+        <form id="match-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="vcf-dir">VCF Directory or File Path (strictly local)</label>
+              <div class="input-row">
+                <input id="vcf-dir" type="text" placeholder="C:\Data\VCFs or /path/to/vcfs" required />
+                <button id="browse-vcf-btn" class="btn-secondary btn-browse" type="button" style="display:none;">Browse...</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="out-csv">Output CSV Path</label>
+              <div class="input-row">
+                <input id="out-csv" type="text" placeholder="./output/vcf_join_matches.csv" />
+                <button id="browse-csv-btn" class="btn-secondary btn-browse" type="button" style="display:none;">Save As...</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="statuses">Trial Status Filter (comma-separated, blank = all)</label>
+              <input id="statuses" type="text" placeholder="RECRUITING,NOT_YET_RECRUITING" />
+            </div>
+            <div class="field">
+              <label for="genome-build">Reference Genome Build</label>
+              <select id="genome-build">
+                <option value="auto">Auto-detect from VCF header</option>
+                <option value="grch38">GRCh38 / hg38</option>
+                <option value="grch37">GRCh37 / hg19</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Match Granularity</label>
+              <div class="checks">
+                <label class="check-item"><input type="checkbox" name="level" value="exact_variant" checked /> Exact variant (e.g. BRAF V600E)</label>
+                <label class="check-item"><input type="checkbox" name="level" value="rsid" checked /> rsID</label>
+                <label class="check-item"><input type="checkbox" name="level" value="codon_exon" checked /> Codon / Exon (e.g. EGFR exon 19)</label>
+                <label class="check-item"><input type="checkbox" name="level" value="gene_level" checked /> Gene-level</label>
+              </div>
+            </div>
+            <div class="field full">
+              <label>Processing Options</label>
+              <div class="checks">
+                <label class="check-item"><input id="incremental" type="checkbox" /> Incremental mode (only newly added / changed VCFs)</label>
+                <label class="check-item"><input id="pass-only" type="checkbox" checked /> FILTER=PASS only</label>
+                <label class="check-item"><input id="include-mentioned" type="checkbox" checked /> Include title/summary mentions</label>
+                <label class="check-item"><input id="include-exclusions" type="checkbox" /> Include exclusion / wild-type matches</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="run-btn" class="btn-primary" type="submit">Run Offline Join</button>
+            <button id="open-folder-btn" class="btn-secondary" type="button" disabled>Open CSV Folder</button>
+            <button id="download-btn" class="btn-secondary" type="button" disabled>Download CSV</button>
+            <button id="reset-manifest-btn" class="btn-secondary" type="button">Reset Incremental History</button>
+            <span class="msg" id="run-msg" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-label="Match Results">
+        <h2>Match Preview (up to 200 rows)</h2>
+        <div class="status-grid" style="margin-bottom: 14px;">
+          <div class="stat-box">
+            <div class="stat-label">VCFs Processed</div>
+            <div class="stat-val" id="res-files">0</div>
+            <div class="stat-sub" id="res-skipped">skipped incremental: 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Variants Loaded</div>
+            <div class="stat-val" id="res-variants">0</div>
+            <div class="stat-sub" id="res-enriched">enriched offline: 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Matches</div>
+            <div class="stat-val" id="res-matches">0</div>
+            <div class="stat-sub" id="res-samples">samples matched: 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Unique Trials</div>
+            <div class="stat-val" id="res-trials">0</div>
+            <div class="stat-sub" id="res-csv-path">CSV: —</div>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="results-wrap">
+          <div class="empty-state" id="empty-state">Run an offline join to inspect matched trials here.</div>
+          <table id="results-table" style="display:none;">
+            <thead>
+              <tr>
+                <th>Sample</th>
+                <th>Gene</th>
+                <th>Variant</th>
+                <th>Level</th>
+                <th>Polarity</th>
+                <th>Trial</th>
+                <th>Status</th>
+                <th>Conditions</th>
+                <th>Matched Snippet</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: PUBLIC DATA SYNC & INDEX -->
+    <div id="panel-sync" class="tab-panel">
+      <section class="card" aria-label="ClinicalTrials.gov Public Sync">
+        <h2>Sync ClinicalTrials.gov v2 (Public Registry)</h2>
+        <div class="notice notice-warn">
+          <strong>Privacy Boundary:</strong> Public Data Sync connects <em>only</em> to public government/academic endpoints (ClinicalTrials.gov, HGNC, CIViC, NCBI ClinVar) and writes to your local Parquet folder. It never reads or transmits patient VCF files.
+        </div>
         <div class="form-grid">
           <div class="field">
-            <label for="vcf-dir">VCF Directory or File Path (local machine)</label>
-            <input id="vcf-dir" type="text" placeholder="/path/to/vcfs or C:\Data\VCFs" required />
-          </div>
-          <div class="field">
-            <label for="out-csv">Output CSV Path</label>
-            <input id="out-csv" type="text" placeholder="./output/vcf_join_matches.csv" />
-          </div>
-          <div class="field">
-            <label for="statuses">Trial Status Filter (comma-separated, blank = all)</label>
-            <input id="statuses" type="text" placeholder="RECRUITING,NOT_YET_RECRUITING" />
-          </div>
-          <div class="field">
-            <label for="genome-build">Reference Genome Build</label>
-            <select id="genome-build">
-              <option value="auto">Auto-detect from VCF header</option>
-              <option value="grch38">GRCh38 / hg38</option>
-              <option value="grch37">GRCh37 / hg19</option>
+            <label for="sync-mode">Sync Mode</label>
+            <select id="sync-mode">
+              <option value="incremental">Incremental / Resume from last checkpoint (Recommended)</option>
+              <option value="since">Updated since date (YYYY-MM-DD)</option>
+              <option value="full">Full history bootstrap (~617k studies, ~15–20 min)</option>
             </select>
           </div>
-          <div class="field full">
-            <label>Match Granularity</label>
-            <div class="checks">
-              <label class="check-item"><input type="checkbox" name="level" value="exact_variant" checked /> Exact variant (e.g. BRAF V600E)</label>
-              <label class="check-item"><input type="checkbox" name="level" value="rsid" checked /> rsID</label>
-              <label class="check-item"><input type="checkbox" name="level" value="codon_exon" checked /> Codon / Exon (e.g. EGFR exon 19)</label>
-              <label class="check-item"><input type="checkbox" name="level" value="gene_level" checked /> Gene-level</label>
-            </div>
+          <div class="field">
+            <label for="sync-since">Since Date (used when mode = "Updated since date")</label>
+            <input id="sync-since" type="text" placeholder="2026-01-01" />
+          </div>
+          <div class="field">
+            <label for="sync-rate">Polite Rate Limit (requests / second)</label>
+            <input id="sync-rate" type="number" step="0.1" min="0.1" max="2.0" value="0.5" />
+          </div>
+          <div class="field">
+            <label for="sync-max-pages">Max Pages (blank = all pages; 1 page = 1,000 studies)</label>
+            <input id="sync-max-pages" type="number" min="1" placeholder="blank = complete" />
           </div>
           <div class="field full">
-            <label>Processing Options</label>
             <div class="checks">
-              <label class="check-item"><input id="incremental" type="checkbox" /> Incremental mode (only newly added / changed VCFs)</label>
-              <label class="check-item"><input id="pass-only" type="checkbox" checked /> FILTER=PASS only</label>
-              <label class="check-item"><input id="include-mentioned" type="checkbox" checked /> Include title/summary mentions</label>
-              <label class="check-item"><input id="include-exclusions" type="checkbox" /> Include exclusion / wild-type matches</label>
+              <label class="check-item"><input id="sync-auto-index" type="checkbox" checked /> Rebuild offline mutation criteria index automatically when finished</label>
             </div>
           </div>
         </div>
-
         <div class="actions">
-          <button id="run-btn" class="btn-primary" type="submit">Run Offline Join</button>
-          <button id="download-btn" class="btn-secondary" type="button" disabled>Download CSV</button>
-          <span class="msg" id="run-msg" role="status" aria-live="polite"></span>
+          <button id="start-sync-btn" class="btn-primary" type="button">Start Trial Sync</button>
+          <button id="stop-sync-btn" class="btn-danger" type="button" disabled>Stop &amp; Save Checkpoint</button>
+          <button id="rebuild-index-btn" class="btn-secondary" type="button">Rebuild Index Offline</button>
+          <span class="msg" id="sync-msg" role="status" aria-live="polite"></span>
         </div>
-      </form>
-    </section>
+      </section>
 
-    <section class="card" aria-label="Match Results">
-      <h2>Match Preview (up to 200 rows)</h2>
-      <div class="status-grid" style="margin-bottom: 14px;">
-        <div class="stat-box">
-          <div class="stat-label">VCFs Processed</div>
-          <div class="stat-val" id="res-files">0</div>
-          <div class="stat-sub" id="res-skipped">skipped incremental: 0</div>
+      <section class="card" aria-label="Public Genomic References">
+        <h2>Sync Public Genomic References (For Unannotated VCFs)</h2>
+        <div class="checks" style="margin-bottom: 12px;">
+          <label class="check-item"><input id="ref-hgnc" type="checkbox" checked /> HGNC official genes (~17 MB)</label>
+          <label class="check-item"><input id="ref-civic" type="checkbox" checked /> CIViC cancer variants CC0 (~0.6 MB)</label>
+          <label class="check-item"><input id="ref-cv38" type="checkbox" /> NCBI ClinVar GRCh38 (~200 MB)</label>
+          <label class="check-item"><input id="ref-cv37" type="checkbox" /> NCBI ClinVar GRCh37 (~200 MB)</label>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Variants Loaded</div>
-          <div class="stat-val" id="res-variants">0</div>
-          <div class="stat-sub" id="res-enriched">enriched offline: 0</div>
+        <div class="actions" style="margin-top: 8px;">
+          <button id="sync-refs-btn" class="btn-primary" type="button">Sync Selected References</button>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Total Matches</div>
-          <div class="stat-val" id="res-matches">0</div>
-          <div class="stat-sub" id="res-samples">samples matched: 0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Unique Trials</div>
-          <div class="stat-val" id="res-trials">0</div>
-          <div class="stat-sub" id="res-csv-path">CSV: —</div>
-        </div>
-      </div>
+      </section>
 
-      <div class="table-wrap" id="results-wrap">
-        <div class="empty-state" id="empty-state">Run an offline join to inspect matched trials here.</div>
-        <table id="results-table" style="display:none;">
-          <thead>
-            <tr>
-              <th>Sample</th>
-              <th>Gene</th>
-              <th>Variant</th>
-              <th>Level</th>
-              <th>Polarity</th>
-              <th>Trial</th>
-              <th>Status</th>
-              <th>Conditions</th>
-              <th>Matched Snippet</th>
-            </tr>
-          </thead>
-          <tbody id="results-body"></tbody>
-        </table>
-      </div>
-    </section>
+      <section class="card" aria-label="Sync Progress Log">
+        <h2>Live Sync &amp; Indexing Log</h2>
+        <div class="log-box" id="sync-log">No sync running.</div>
+      </section>
+    </div>
   </main>
 
   <script>
+    let lastCsvPath = "";
+    let syncPoller = null;
+    let initializedSettings = false;
+
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
 
+    function currentDataDir() {
+      return document.getElementById("data-dir").value.trim();
+    }
+
+    // Tab switching
+    for (const btn of document.querySelectorAll(".tab-btn")) {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        for (const b of document.querySelectorAll(".tab-btn")) {
+          const on = b.dataset.tab === target;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        }
+        document.getElementById("panel-match").classList.toggle("active", target === "match");
+        document.getElementById("panel-sync").classList.toggle("active", target === "sync");
+      });
+    }
+
     async function loadStatus() {
-      const resp = await fetch("/api/status");
+      const dd = currentDataDir();
+      const qs = dd ? `?data_dir=${encodeURIComponent(dd)}` : "";
+      const resp = await fetch(`/api/status${qs}`);
       const data = await resp.json();
+
+      if (!document.getElementById("data-dir").value.trim() && data.data_dir) {
+        document.getElementById("data-dir").value = data.data_dir;
+      }
+
+      if (!initializedSettings && data.saved_settings) {
+        initializedSettings = true;
+        const s = data.saved_settings;
+        if (s.vcf_dir && !document.getElementById("vcf-dir").value) {
+          document.getElementById("vcf-dir").value = s.vcf_dir;
+        }
+        if (s.out_csv && !document.getElementById("out-csv").value) {
+          document.getElementById("out-csv").value = s.out_csv;
+        }
+        if (s.statuses && !document.getElementById("statuses").value) {
+          document.getElementById("statuses").value = s.statuses;
+        }
+        if (s.genome_build) {
+          document.getElementById("genome-build").value = s.genome_build;
+        }
+      }
+
+      if (data.has_dialogs) {
+        for (const id of ["browse-data-btn", "browse-vcf-btn", "browse-csv-btn"]) {
+          document.getElementById(id).style.display = "inline-block";
+        }
+      }
+
+      if (data.offline_only) {
+        document.getElementById("tab-btn-sync").style.display = "none";
+      }
+
       let totalStudies = 0;
       let watermarks = [];
       for (const [reg, info] of Object.entries(data.registries || {})) {
         totalStudies += info.studies || 0;
-        watermarks.push(`${reg}: ${info.watermark_date || "partial"}`);
+        const suffix = info.has_resume_checkpoint ? " (resumable)" : "";
+        watermarks.push(`${reg}: ${info.watermark_date || "partial"}${suffix}`);
       }
       document.getElementById("stat-trials").textContent = totalStudies.toLocaleString();
       document.getElementById("stat-watermark").textContent = watermarks.length ? watermarks.join(", ") : "not synced";
@@ -435,14 +652,66 @@
       document.getElementById("stat-datadir").textContent = data.data_dir || "—";
     }
 
+    async function pickFolderInto(inputId, reloadAfter = false) {
+      const current = document.getElementById(inputId).value.trim();
+      const resp = await fetch("/api/dialog/folder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initial_dir: current }),
+      });
+      const data = await resp.json();
+      if (data.path) {
+        document.getElementById(inputId).value = data.path;
+        if (reloadAfter) await loadStatus();
+      }
+    }
+
+    document.getElementById("browse-data-btn").addEventListener("click", () => pickFolderInto("data-dir", true));
+    document.getElementById("browse-vcf-btn").addEventListener("click", () => pickFolderInto("vcf-dir", false));
+    document.getElementById("reload-status-btn").addEventListener("click", () => loadStatus());
+
+    document.getElementById("browse-csv-btn").addEventListener("click", async () => {
+      const current = document.getElementById("out-csv").value.trim();
+      const resp = await fetch("/api/dialog/save-csv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initial_dir: current, default_name: "vcf_join_matches.csv" }),
+      });
+      const data = await resp.json();
+      if (data.path) {
+        document.getElementById("out-csv").value = data.path;
+      }
+    });
+
+    document.getElementById("open-folder-btn").addEventListener("click", async () => {
+      await fetch("/api/open-folder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: lastCsvPath }),
+      });
+    });
+
     document.getElementById("download-btn").addEventListener("click", () => {
       window.location.href = "/api/download";
+    });
+
+    document.getElementById("reset-manifest-btn").addEventListener("click", async () => {
+      const msg = document.getElementById("run-msg");
+      await fetch("/api/manifest/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data_dir: currentDataDir() }),
+      });
+      msg.className = "msg ok";
+      msg.textContent = "Incremental VCF history cleared. Next run will process all VCFs in the folder.";
+      await loadStatus();
     });
 
     document.getElementById("match-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("run-btn");
       const dlBtn = document.getElementById("download-btn");
+      const openBtn = document.getElementById("open-folder-btn");
       const msg = document.getElementById("run-msg");
       btn.disabled = true;
       msg.className = "msg";
@@ -450,6 +719,7 @@
 
       const levels = Array.from(document.querySelectorAll('input[name="level"]:checked')).map(el => el.value);
       const payload = {
+        data_dir: currentDataDir(),
         vcf_dir: document.getElementById("vcf-dir").value.trim(),
         out_csv: document.getElementById("out-csv").value.trim(),
         statuses: document.getElementById("statuses").value.trim(),
@@ -472,6 +742,7 @@
           throw new Error(data.error || "Match failed");
         }
         const s = data.summary;
+        lastCsvPath = s.out_csv;
         document.getElementById("res-files").textContent = s.files_processed.toLocaleString();
         document.getElementById("res-skipped").textContent = `skipped incremental: ${s.files_skipped_incremental}`;
         document.getElementById("res-variants").textContent = s.variants_loaded.toLocaleString();
@@ -512,6 +783,7 @@
         }
 
         dlBtn.disabled = false;
+        openBtn.disabled = false;
         msg.className = "msg ok";
         msg.textContent = `Saved ${s.matches_written} matches to ${s.out_csv}`;
         await loadStatus();
@@ -521,6 +793,92 @@
       } finally {
         btn.disabled = false;
       }
+    });
+
+    // --- Public Data Sync tab controls ---
+    function setSyncButtons(running) {
+      document.getElementById("start-sync-btn").disabled = running;
+      document.getElementById("sync-refs-btn").disabled = running;
+      document.getElementById("rebuild-index-btn").disabled = running;
+      document.getElementById("stop-sync-btn").disabled = !running;
+    }
+
+    async function pollSyncStatus() {
+      const resp = await fetch("/api/sync/status");
+      const st = await resp.json();
+      setSyncButtons(st.running);
+      const logEl = document.getElementById("sync-log");
+      if (st.logs && st.logs.length > 0) {
+        logEl.textContent = st.logs.join("\n");
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      const msg = document.getElementById("sync-msg");
+      if (st.running) {
+        msg.className = "msg";
+        msg.textContent = `Running ${st.task}... (${(st.studies_fetched || 0).toLocaleString()} studies fetched)`;
+      } else {
+        if (syncPoller) {
+          clearInterval(syncPoller);
+          syncPoller = null;
+        }
+        if (st.error) {
+          msg.className = "msg error";
+          msg.textContent = `Error: ${st.error}`;
+        } else if (st.finished_at) {
+          msg.className = "msg ok";
+          msg.textContent = st.completed ? `Finished ${st.task}.` : `Stopped ${st.task} (checkpoint saved).`;
+          await loadStatus();
+        }
+      }
+    }
+
+    async function triggerSync(endpoint, payload) {
+      const msg = document.getElementById("sync-msg");
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        msg.className = "msg error";
+        msg.textContent = `Error: ${data.error || "Failed to start job"}`;
+        return;
+      }
+      setSyncButtons(true);
+      await pollSyncStatus();
+      if (!syncPoller) {
+        syncPoller = setInterval(pollSyncStatus, 1000);
+      }
+    }
+
+    document.getElementById("start-sync-btn").addEventListener("click", () => {
+      triggerSync("/api/sync/trials", {
+        data_dir: currentDataDir(),
+        mode: document.getElementById("sync-mode").value,
+        since: document.getElementById("sync-since").value.trim(),
+        rate: parseFloat(document.getElementById("sync-rate").value) || 0.5,
+        max_pages: document.getElementById("sync-max-pages").value.trim(),
+        auto_index: document.getElementById("sync-auto-index").checked,
+      });
+    });
+
+    document.getElementById("sync-refs-btn").addEventListener("click", () => {
+      triggerSync("/api/sync/refs", {
+        data_dir: currentDataDir(),
+        hgnc: document.getElementById("ref-hgnc").checked,
+        civic: document.getElementById("ref-civic").checked,
+        clinvar_grch38: document.getElementById("ref-cv38").checked,
+        clinvar_grch37: document.getElementById("ref-cv37").checked,
+      });
+    });
+
+    document.getElementById("rebuild-index-btn").addEventListener("click", () => {
+      triggerSync("/api/sync/build-index", { data_dir: currentDataDir() });
+    });
+
+    document.getElementById("stop-sync-btn").addEventListener("click", async () => {
+      await fetch("/api/sync/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     });
 
     loadStatus();

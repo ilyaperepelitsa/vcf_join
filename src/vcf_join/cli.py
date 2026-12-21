@@ -333,9 +333,21 @@ def cmd_status(data_dir: Path, as_json: bool) -> None:
 @click.option("--host", default="127.0.0.1", show_default=True, help="Loopback bind host.")
 @click.option("--port", type=int, default=8765, show_default=True, help="Local TCP port.")
 @click.option("--no-open", is_flag=True, help="Do not auto-open the system browser.")
-def cmd_ui(data_dir: Path, host: str, port: int, no_open: bool) -> None:
+@click.option("--offline-only", is_flag=True, help="Hide/disable the Public Data Sync tab (for air-gapped machines).")
+def cmd_ui(data_dir: Path, host: str, port: int, no_open: bool, offline_only: bool) -> None:
     """Launch the local offline browser interface on 127.0.0.1."""
     from vcf_join.ui.server import run_ui_server
 
     paths = DataPaths.from_dir(data_dir)
-    run_ui_server(paths, host=host, port=port, open_browser=not no_open)
+    run_ui_server(paths, host=host, port=port, open_browser=not no_open, offline_only=offline_only)
+
+
+@main.command("desktop")
+@click.option("--data-dir", type=click.Path(path_type=Path), default=None, help="Local Parquet data directory.")
+@click.option("--offline-only", is_flag=True, help="Hide/disable the Public Data Sync tab (for air-gapped machines).")
+@click.option("--browser", is_flag=True, help="Open in default browser instead of native desktop window.")
+def cmd_desktop(data_dir: Path | None, offline_only: bool, browser: bool) -> None:
+    """Launch the native Desktop window (Windows WebView2 / macOS / Linux)."""
+    from vcf_join.desktop import launch_desktop
+
+    launch_desktop(data_dir=data_dir, offline_only=offline_only, browser_fallback=browser)

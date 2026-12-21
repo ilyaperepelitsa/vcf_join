@@ -1,4 +1,4 @@
-name: Build Windows Executable
+name: Build Windows Desktop & CLI Executables
 
 on:
   push:
@@ -6,25 +6,42 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-windows-exe:
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - name: Install desktop + build dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ".[dev]"
-      - name: Build standalone vcf-join.exe
+          pip install ".[desktop,dev]"
+      - name: Build native Windows Desktop app (vcf-join-desktop.exe)
+        run: pyinstaller --clean --noconfirm packaging/vcf_join_desktop.spec
+      - name: Build Windows CLI (vcf-join.exe)
         run: pyinstaller --clean --noconfirm packaging/vcf_join.spec
-      - name: Smoke-test vcf-join.exe
+      - name: Smoke-test both Windows executables
+        shell: pwsh
         run: |
           .\dist\vcf-join.exe --version
           .\dist\vcf-join.exe registries
-      - name: Upload Windows executable artifact
+          $proc = Start-Process -FilePath ".\dist\vcf-join-desktop.exe" -ArgumentList "--check-file", ".\dist\desktop_check.json" -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "vcf-join-desktop.exe exited with code $($proc.ExitCode)" }
+          $json = Get-Content ".\dist\desktop_check.json" -Raw | ConvertFrom-Json
+          Write-Host "Desktop check JSON: $($json | ConvertTo-Json -Compress)"
+          if (-not $json.pywebview_available) { throw "pywebview was not bundled into vcf-join-desktop.exe!" }
+          Remove-Item ".\dist\desktop_check.json" -Force
+      - name: Stage Windows release bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ".\release_bundle" | Out-Null
+          Copy-Item ".\dist\vcf-join-desktop.exe" ".\release_bundle\"
+          Copy-Item ".\dist\vcf-join.exe" ".\release_bundle\"
+          Copy-Item ".\packaging\QUICKSTART_WINDOWS.txt" ".\release_bundle\"
+          Compress-Archive -Path ".\release_bundle\*" -DestinationPath ".\vcf-join-windows-x64.zip" -Force
+      - name: Upload Windows bundle artifact (Desktop + CLI)
         uses: actions/upload-artifact@v4
         with:
           name: vcf-join-windows-x64
-          path: dist/vcf-join.exe
+          path: vcf-join-windows-x64.zip

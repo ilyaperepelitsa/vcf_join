@@ -25,12 +25,21 @@ Built for medical research environments where patient `.vcf` / `.vcf.gz` files m
 
 ## Quick Start
 
-### Install (Linux / macOS / Windows with Python 3.11+)
+### Option A: Windows Desktop App (No Python Needed)
+
+1. Download **`vcf-join-windows-x64.zip`** from the latest `Build Windows Desktop & CLI Executables` run on GitHub Actions (contains `vcf-join-desktop.exe`, `vcf-join.exe`, and `QUICKSTART_WINDOWS.txt`).
+2. Double-click **`vcf-join-desktop.exe`** — opens a native Windows desktop window (Edge WebView2, zero terminal popups) with:
+   - Native Windows **Browse...** folder picker and **Save As...** CSV dialogs,
+   - **Offline VCF Join** tab (strictly local DuckDB join + **Open CSV Folder** button),
+   - **Public Data Sync & Index** tab (one-click ClinicalTrials.gov sync with **Stop & Save Checkpoint** + HGNC/CIViC/ClinVar downloads),
+   - Portable `./data` auto-detection (copy a synced `data/` folder next to `vcf-join-desktop.exe` for air-gapped machines; pass `--offline-only` to disable the sync tab completely).
+
+### Option B: Python Install (Linux / macOS / Windows with Python 3.11+)
 
 ```bash
+pip install -e ".[desktop]"   # includes native desktop window (`vcf-join-desktop` / `vcf-join desktop`)
+# or CLI + local browser UI only:
 pip install -e .
-# or with uv:
-uv venv && uv pip install -e .
 ```
 
 ### 1. Sync public clinical trials & reference tables (connected machine)

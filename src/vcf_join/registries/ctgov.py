@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import threading
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -244,6 +245,7 @@ class ClinicalTrialsGovAdapter:
         rate_limit_rps: float = 0.5,
         overlap_days: int = 2,
         on_progress: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> SyncResult:
         self.paths.ensure_dirs()
         staging_dir = self.paths.registry_staging_dir(self.name)
@@ -302,6 +304,8 @@ class ClinicalTrialsGovAdapter:
         last_req_ts: float | None = None
         try:
             while True:
+                if cancel_event is not None and cancel_event.is_set():
+                    break
                 if max_pages is not None and pages_fetched >= max_pages:
                     break
 
@@ -310,7 +314,11 @@ class ClinicalTrialsGovAdapter:
                     jitter = random.uniform(0.0, min_interval * 0.15)
                     wait_s = (min_interval + jitter) - elapsed
                     if wait_s > 0:
-                        self._sleep(wait_s)
+                        if cancel_event is not None:
+                            if cancel_event.wait(timeout=wait_s):
+                                break
+                        else:
+                            self._sleep(wait_s)
 
                 params: dict[str, Any] = {
                     "pageSize": min(max(1, page_size), 1000),
